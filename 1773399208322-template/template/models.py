@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field, field_validator
 from datetime import datetime, date
-from typing import Optional, List
+from typing import Optional
 
 class TaskCreate(BaseModel):
     titulo: str = Field(min_length=1, max_length=100, description="Título de la tarea")

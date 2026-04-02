@@ -6,14 +6,13 @@ import time
 BASE_URL = "http://localhost:8000"
 
 def print_result(test_name, status_code, expected, response_data=None):
-    icon = "✅" if status_code == expected else "❌"
-    print(f"{icon} {test_name}: Status {status_code} (esperado {expected})")
+    print(f"{test_name}: Status {status_code} (esperado {expected})")
     if response_data and status_code == expected:
         print(f"   Respuesta: {json.dumps(response_data, indent=2, default=str)[:200]}...")
 
 def test_crear_tarea_valida():
     """Prueba POST /tasks/ con datos válidos - Debe retornar 201"""
-    print("\n📝 Probando POST /tasks/ (Datos válidos)")
+    print("\nProbando POST /tasks/ (Datos válidos)")
     
     # Datos válidos (deadline = mañana)
     manana = (date.today() + timedelta(days=1)).isoformat()
@@ -32,7 +31,7 @@ def test_crear_tarea_valida():
 
 def test_crear_tarea_invalida():
     """Prueba POST /tasks/ con datos inválidos - Debe retornar 400/422"""
-    print("\n📝 Probando POST /tasks/ (Datos inválidos - fecha pasada)")
+    print("\nProbando POST /tasks/ (Datos inválidos - fecha pasada)")
     
     # Datos inválidos (deadline ayer)
     ayer = (date.today() - timedelta(days=1)).isoformat()
@@ -47,7 +46,7 @@ def test_crear_tarea_invalida():
 
 def test_obtener_tarea(task_id):
     """Prueba GET /tasks/{task_id} - Debe retornar 200"""
-    print(f"\n📝 Probando GET /tasks/{task_id}")
+    print(f"\nProbando GET /tasks/{task_id}")
     
     response = requests.get(f"{BASE_URL}/tasks/{task_id}")
     print_result("Obtener tarea existente", response.status_code, 200, response.json() if response.status_code == 200 else None)
@@ -59,21 +58,21 @@ def test_obtener_tarea(task_id):
 
 def test_obtener_tarea_inexistente():
     """Prueba GET /tasks/{task_id} con ID inexistente - Debe retornar 404"""
-    print("\n📝 Probando GET /tasks/99999 (ID inexistente)")
+    print("\nProbando GET /tasks/99999 (ID inexistente)")
     
     response = requests.get(f"{BASE_URL}/tasks/99999")
     print_result("Obtener tarea inexistente", response.status_code, 404, response.json() if response.status_code == 404 else None)
 
 def test_marcar_completada(task_id):
     """Prueba PUT /tasks/{task_id}/completar - Debe retornar 200"""
-    print(f"\n📝 Probando PUT /tasks/{task_id}/completar")
+    print(f"\nProbando PUT /tasks/{task_id}/completar")
     
     response = requests.put(f"{BASE_URL}/tasks/{task_id}/completar")
     print_result("Marcar como completada", response.status_code, 200, response.json() if response.status_code == 200 else None)
 
 def test_obtener_tareas_caducadas():
     """Prueba GET /tasks/caducadas - Debe retornar 200"""
-    print("\n📝 Probando GET /tasks/caducadas")
+    print("\nProbando GET /tasks/caducadas")
     
     response = requests.get(f"{BASE_URL}/tasks/caducadas")
     print_result("Obtener tareas caducadas", response.status_code, 200, response.json() if response.status_code == 200 else None)
@@ -83,7 +82,7 @@ def test_obtener_tareas_caducadas():
 
 def test_obtener_todas_tareas():
     """Prueba GET /tasks con filtros - Debe retornar 200"""
-    print("\n📝 Probando GET /tasks?completada=false")
+    print("\nProbando GET /tasks?completada=false")
     
     response = requests.get(f"{BASE_URL}/tasks", params={"completada": "false"})
     print_result("Obtener tareas pendientes", response.status_code, 200, response.json() if response.status_code == 200 else None)
@@ -93,7 +92,7 @@ def test_obtener_todas_tareas():
 
 def test_obtener_estadisticas():
     """Prueba GET /tasks/estadisticas - Debe retornar 200"""
-    print("\n📝 Probando GET /tasks/estadisticas")
+    print("\nProbando GET /tasks/estadisticas")
     
     response = requests.get(f"{BASE_URL}/tasks/estadisticas")
     print_result("Obtener estadísticas", response.status_code, 200, response.json() if response.status_code == 200 else None)
@@ -104,7 +103,7 @@ def test_obtener_estadisticas():
 
 def test_eliminar_tarea(task_id):
     """Prueba DELETE /tasks/{task_id} - Debe retornar 204"""
-    print(f"\n📝 Probando DELETE /tasks/{task_id}")
+    print(f"\nProbando DELETE /tasks/{task_id}")
     
     response = requests.delete(f"{BASE_URL}/tasks/{task_id}")
     print_result("Eliminar tarea", response.status_code, 204)
@@ -113,24 +112,22 @@ def test_eliminar_tarea(task_id):
     if response.status_code == 204:
         response_get = requests.get(f"{BASE_URL}/tasks/{task_id}")
         if response_get.status_code == 404:
-            print("✅ Verificación: Tarea eliminada correctamente (404 al intentar obtenerla)")
+            print("Verificacion: Tarea eliminada correctamente (404 Not Found al intentar obtenerla)")
 
 def run_all_tests():
     """Ejecuta todas las pruebas"""
     print("=" * 60)
-    print("🚀 INICIANDO PRUEBAS DE LA API TASK MANAGER")
+    print("INICIANDO PRUEBAS")
     print("=" * 60)
     
-    # Verificar conexión
     try:
         response = requests.get(f"{BASE_URL}/")
-        print(f"✅ Servidor conectado: {response.json()['message']}")
+        print(f"Servidor conectado: {response.json()['message']}")
     except requests.exceptions.ConnectionError:
-        print("❌ Error: No se puede conectar al servidor")
-        print("Ejecuta: uvicorn main:app --reload")
+        print("Error: No se puede conectar al servidor")
+        print("Debe Ejecutar: uvicorn main:app --reload")
         return
     
-    # Ejecutar pruebas
     test_crear_tarea_invalida()
     
     task_id = test_crear_tarea_valida()
@@ -138,7 +135,7 @@ def run_all_tests():
     if task_id:
         test_obtener_tarea(task_id)
         test_marcar_completada(task_id)
-        test_obtener_tarea(task_id)  # Verificar que cambió
+        test_obtener_tarea(task_id)
         test_obtener_tareas_caducadas()
         test_obtener_todas_tareas()
         test_obtener_estadisticas()
@@ -147,7 +144,7 @@ def run_all_tests():
     test_obtener_tarea_inexistente()
     
     print("\n" + "=" * 60)
-    print("✅ PRUEBAS COMPLETADAS")
+    print("PRUEBAS COMPLETADAS")
     print("=" * 60)
 
 if __name__ == "__main__":

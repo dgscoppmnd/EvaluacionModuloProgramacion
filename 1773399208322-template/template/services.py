@@ -6,6 +6,7 @@ from database import SessionLocal, TaskModel
 from models import TaskCreate, TaskUpdate, TaskResponse
 
 class TextProcessor:
+    """Simulación logica de negocio"""
     def __init__(self):
         self._palabras_prohibidas = {
             'gilipollas', 'capullo', 'capulla', 'null'
@@ -33,12 +34,12 @@ class TextProcessor:
 
 
 class DateValidator:
-    
+    """Gestor de fechas"""
     @staticmethod
     def es_fecha_valida(fecha: date) -> bool:
         hoy = date.today()
         diferencia = (fecha - hoy).days
-        return diferencia <= 365  # No más de un año en el futuro
+        return diferencia <= 365 
     
     @staticmethod
     def esta_caducada(fecha: date) -> bool:
@@ -48,7 +49,8 @@ class DateValidator:
     def dias_restantes(fecha: date) -> int:
         return (fecha - date.today()).days
 
-class TaskManager:   
+class TaskManager:  
+    """Logica endPoints""" 
     def __init__(self):
         self._text_processor = TextProcessor()
         self._date_validator = DateValidator()
